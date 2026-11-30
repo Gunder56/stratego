@@ -4,10 +4,10 @@ package "STRATEGO"{
 
 package "Model"{
 
-abstract Units {
+
+class Units {
     - valeur : Grade
     + deplace(cell : Cell) : void
-    + substitute(unit1 : Units, unit2 : Units) : void
     + destroyUnit(unit : Units) : void
 }
 
@@ -41,12 +41,12 @@ class Fight {
 abstract Player {
     - pieces[40] : Units
     - score : int
-    + giveUp() : void
-    + attack(piece : Units, cell : Cell)
+
+    + {abstract} attack(piece : Units, cell : Cell)
 }
 
 class RealPlayer{
-
+    + giveUp() : void
 }
 
 class AIPlayer{
@@ -55,28 +55,29 @@ class AIPlayer{
 
 class Game {
     - PlayerList[] : Player
+    - game : Game() 
     + initPlateau(player : Player) : void
     + play(mode : Mode) : void 
+    + save() : void
+    + substitute(unit1 : Units, unit2 : Units) : void
 
 }
 
-interface Mode {
+
+interface Sujet{
 
 }
-
-class BeginnerMode {
-
-}
-
-class ClassicMode {
+interface Objet{
 
 }
-
 class Timer {
 }
 
 class Cell {
+    - x : int
+    - y : int 
     - storageUnits : Units
+    - Cell(x : int, y : int, storageUnits : Units )
     + estLibre(): boolean 
 }
 
@@ -89,18 +90,23 @@ class Grid {
 }
 }
 
-package view{}
-package controller{}
+package view{
+    class GridView;
+    class GameView;
+
+}
+package controller{
+    class controleurJeu;
+}
 }
 
 Units <-- Fight
 
 Units <.. Cell
 Game <.. Timer
-Game ..> Mode
+
 Game --o Player
-BeginnerMode .up.|> Mode  
-ClassicMode .up.|> Mode
+
 
 Grid -- Cell
 
