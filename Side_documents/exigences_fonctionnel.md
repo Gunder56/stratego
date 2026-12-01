@@ -1,4 +1,4 @@
-## spécifications ##
+## specifications ##
 
 - `Units` : define a tile of the game.
 - `Grade` : enumerate the different types of tiles. (with her value)
@@ -15,7 +15,7 @@
 - `Grid` : define game board.
  
 
-## Exigences fonctionnel ##
+## Functional requirements ##
 
 Joueur : - can login and signin on the game.
          - can create a game in beginner or classic mode.
