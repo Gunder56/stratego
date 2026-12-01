@@ -1,120 +1,156 @@
-@startuml class 
+@startuml class
 
 package "STRATEGO"{
 
 package "Model"{
 
+enum Mode {
+ CLASSIC
+ BEGINNER
+}
 
 class Units {
-    - valeur : Grade
-    + deplace(cell : Cell) : void
-    + destroyUnit(unit : Units) : void
+ - valeur : Grade
+ - owner : Player
+ - hasMoved : boolean
+ - revealed : boolean
+ + deplace(cell : Cell) : void
+ + destroyUnit(unit : Units) : void
 }
 
 enum Grade {
-    MARECHAL = 10;
-    GENERAL = 9;
-    COLONEL = 8;
-    COMMANDANT = 7;
-    CAPITAINE = 6;
-    LIEUTENANT = 5;
-    SERGENT = 4;
-    DEMINEUR = 3;
-    ECLAIREUR = 2; 
-    ESPIONNE = 1; 
-    FLAG = 0;
-    BOMB = 11;
+ MARECHAL(10)
+ GENERAL(9)
+ COLONEL(8)
+ COMMANDANT(7)
+ CAPITAINE(6)
+ LIEUTENANT(5)
+ SERGENT(4)
+ DEMINEUR(3)
+ ECLAIREUR(2)
+ ESPION(1)
+ FLAG(0)
+ BOMB(11)
+ --
+ - value : int
+ + getValue() : int
+ + isMovable() : boolean
+ + {static} fromValue(value : int) : Grade
+}
 
-    - value : int
-    + Grade(code)
-    + getValue() : value
-    + {static} fromValue(value) : Grade
+class Move {
+ - from : Cell
+ - to : Cell
+ + getFrom() : Cell
+ + getTo() : Cell
+}
+
+class Rules {
+ + isLegalMove(m : Move, g : Game) : boolean
+ + legalMoves(p : Player, g : Game) : List<Move>
+ + isValidPlacement(u : Units, c : Cell, p : Player) : boolean
+ + resolve(attacker : Units, defender : Units) : Units
+ + isVictory(g : Game) : boolean
 }
 
 class Fight {
-    - fighter1 : Units;
-    - fighter2 : Units;
-    + fighting(fighter1, fighter2) : Units
-    + revealFace(unit : Units) : void
+ - fighter1 : Units
+ - fighter2 : Units
+ + fighting() : Units
+ + revealFace(unit : Units) : void
 }
 
-abstract Player {
-    - pieces[40] : Units
-    - score : int
-
-    + {abstract} attack(piece : Units, cell : Cell)
+abstract class Player {
+ - pieces : List<Units>
+ - score : int
+ + {abstract} attack(piece : Units, cell : Cell) : void
+ + {abstract} chooseMove(g : Game) : Move
 }
 
-class RealPlayer{
-    + giveUp() : void
+class RealPlayer {
+ + giveUp() : void
 }
 
-class AIPlayer{
+class AIPlayer {
+}
 
+abstract class Observable {
+ - observers : List<Observer>
+ + addObserver(o : Observer) : void
+ + notifyObservers() : void
+}
+
+interface Observer {
+ + update(o : Observable, obj : Object) : void
 }
 
 class Game {
-    - PlayerList[] : Player
-    - game : Game() 
-    + initPlateau(player : Player) : void
-    + play(mode : Mode) : void 
-    + save() : void
-    + substitute(unit1 : Units, unit2 : Units) : void
-
+ - players : List<Player>
+ - currentPlayer : Player
+ - winner : Player
+ + Game()
+ + initPlateau(player : Player) : void
+ + play(mode : Mode) : void
+ + playMove(m : Move) : boolean
+ + isOver() : boolean
+ + save() : void
+ + substitute(unit1 : Units, unit2 : Units) : void
 }
 
-
-interface Sujet{
-
-}
-interface Objet{
-
-}
 class Timer {
 }
 
 class Cell {
-    - x : int
-    - y : int 
-    - storageUnits : Units
-    - Cell(x : int, y : int, storageUnits : Units )
-    + estLibre(): boolean 
+ - x : int
+ - y : int
+ - estLac : boolean
+ - storageUnits : Units
+ + Cell(x : int, y : int)
+ + estLibre() : boolean
 }
 
 class Grid {
-    - grid[][] : Cell
-    + Grid()
-    + Grid(longueur : int, largeur : int)
-    + Grid(grid[][])
-    + update() : void
+ - grid : Cell[][]
+ + Grid()
+ + Grid(longueur : int, largeur : int)
+ + update() : void
+ + isPathClear(from : Cell, to : Cell) : boolean
 }
 }
 
-package view{
-    class GridView;
-    class GameView;
-
-}
-package controller{
-    class controleurJeu;
-}
+package View {
+ class GridView
+ class GameView
 }
 
-Units <-- Fight
+package Controller {
+ class controleurJeu
+}
+}
 
-Units <.. Cell
-Game <.. Timer
+Fight --> Units
+Cell o-- Units
+Timer ..> Game
+Game o-- Player
+Game --|> Observable
+Observable o-- Observer
+GameView ..|> Observer
+GridView ..|> Observer
+Game *-- Grid
+Grid *-- Cell
+Units --> Grade
+Units --> Player : owner
+Player *-- Units
+RealPlayer --|> Player
+AIPlayer --|> Player
+Game ..> Mode
+controleurJeu --> Game
+controleurJeu --> GameView
 
-Game --o Player
-
-
-Grid -- Cell
-
-Grade --|> Units
-
-Player --* Units
-RealPlayer -up-|> Player
-AIPlayer -up-|> Player
-
+Game --> Rules : utilise
+Rules ..> Move
+Rules ..> Fight
+Player ..> Move
+Move --> Cell
 
 @enduml
